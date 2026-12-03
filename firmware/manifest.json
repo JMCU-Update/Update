@@ -1,0 +1,28 @@
+{
+  "product": "Watchdog",
+  "version": null,
+  "variants": [
+    {
+      "chip": "ST7789",
+      "label": "ST7789",
+      "url": "https://raw.githubusercontent.com/jmcu-update/Update/main/firmware/watchdog/ST7789/PromptPay_Pos_CYD.ino.bin",
+      "size": 1422768,
+      "sha256": "9e4c890109468b22e748332a289e254f8b4284e35062438edf888921dc5f9734",
+      "name": "PromptPay_Pos_CYD.ino.bin",
+      "path": "firmware/watchdog/ST7789/PromptPay_Pos_CYD.ino.bin",
+      "ts": 1796263200906,
+      "files": [
+        {
+          "kind": "main",
+          "name": "PromptPay_Pos_CYD.ino.bin",
+          "address": "0x10000",
+          "url": "https://raw.githubusercontent.com/jmcu-update/Update/main/firmware/watchdog/ST7789/PromptPay_Pos_CYD.ino.bin",
+          "size": 1422768,
+          "sha256": "9e4c890109468b22e748332a289e254f8b4284e35062438edf888921dc5f9734",
+          "path": "firmware/watchdog/ST7789/PromptPay_Pos_CYD.ino.bin",
+          "ts": 1796263200906
+        }
+      ]
+    }
+  ]
+}
