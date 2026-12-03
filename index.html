@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watchdog Update</title>
+<style>
+:root{--bg:#f4f6fb;--card:#ffffff;--ink:#141a2e;--mute:#6b7494;--line:#e3e7f2;--a:#5b6cff;--a2:#22d3ee;--warn:#f59e0b;--old:#f59e0b;--new:#10b981;--shadow:0 10px 30px rgba(40,50,120,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f1e;--card:#131a30;--ink:#eef1ff;--mute:#8b94b8;--line:#232c4a;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#0b0f1e;--card:#131a30;--ink:#eef1ff;--mute:#8b94b8;--line:#232c4a;--shadow:0 10px 30px rgba(0,0,0,.4)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai","Prompt",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.hero{background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;padding:36px 20px 90px}
+.wrap{max-width:980px;margin:0 auto}
+.hero h1{margin:0 0 6px;font-size:28px}
+.hero p{margin:0;opacity:.9;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:99px;font-size:12px;margin-top:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.3)}
+.dot.off{background:#f87171;box-shadow:0 0 0 4px rgba(248,113,113,.3)}
+main{max-width:980px;margin:-60px auto 40px;padding:0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px;align-items:start}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;color:#fff;background:var(--mute)}
+.tag.old{background:var(--old)}.tag.new{background:var(--new)}
+.card h2{margin:0;font-size:18px}
+.drop{position:relative;overflow:hidden;display:flex;align-items:center;min-height:58px;border:2px dashed var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;transition:border-color .2s,background .2s,color .2s;color:var(--mute);font-size:13px}
+.drop:hover,.drop.over{border-color:var(--a);background:color-mix(in srgb,var(--a) 8%,transparent);color:var(--a)}
+.drop .em{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;flex-wrap:wrap}
+.drop .em svg{width:20px;height:20px;flex:none}
+.drop .em b{color:var(--ink);font-size:13px;font-weight:600}
+.drop .fl{display:none;align-items:center;gap:8px;width:100%;min-width:0;color:var(--ink)}
+.drop.has{border-style:solid;border-color:color-mix(in srgb,var(--new) 55%,var(--line))}
+.drop.has .em{display:none}
+.drop.has .fl{display:flex}
+.drop .ico{width:32px;height:32px;font-size:10px;border-radius:9px}
+.drop .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.drop .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+.drop .nm small{font-weight:500;color:var(--mute);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drop .x{flex:none;padding:5px 9px;font-size:12px}
+.drop .bar{position:absolute;left:0;right:0;bottom:0;height:4px;margin:0;border-radius:0}
+input[type=file]{display:none}
+.ver,.in{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.ver{margin-top:12px}
+.file{display:none;margin-top:10px}
+.file.show{display:block}
+details.more{margin-top:10px}
+details.more summary{font-size:12px;font-weight:600;color:var(--mute)}
+details.more .meta{margin:8px 0 0}
+.ico{flex:none;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:12px;margin:12px 0}
+.meta span:nth-child(odd){color:var(--mute)}
+.meta code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+.url{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 8px;min-width:0;margin-top:10px}
+.url code{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;background:var(--a);color:#fff;transition:.15s}
+button:hover{filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+button.ghost:hover{color:#ef4444;border-color:#ef4444}
+.row{display:flex;gap:8px;margin-top:12px}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .2s}
+.lb{font-size:12px;color:var(--mute);display:block;margin-bottom:4px}
+.sub .x{padding:5px 9px;font-size:12px}
+.sub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 6px;font-size:12px;font-weight:700;color:var(--mute)}
+.sub .ad{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.sub code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+button.ghost.cp:hover{color:var(--a);border-color:var(--a)}
+.mh{font-size:12px;font-weight:700;margin:10px 0 0}
+.none{font-size:12px;color:var(--mute);margin:8px 0 0}
+.warn{display:none;color:var(--warn)}
+.sec{margin-top:18px}
+.sec h3{margin:0 0 10px;font-size:15px}
+pre{margin:0;background:#0d1224;color:#cfe3ff;padding:16px;border-radius:14px;overflow-x:auto;font-size:12.5px;line-height:1.6;font-family:ui-monospace,Menlo,Consolas,monospace}
+.note{font-size:13px;color:var(--mute);line-height:1.6;margin-top:10px}
+.cfg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:720px){.cfg{grid-template-columns:1fr}}
+.cfg label{font-size:12px;color:var(--mute);display:block;margin-bottom:4px}
+.cfg .full{grid-column:1/-1}
+summary{cursor:pointer;font-weight:700;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.pill:hover{border-color:var(--a);filter:none}
+.pill.on{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;border-color:transparent}
+.pill small{font-weight:600;opacity:.75;font-size:11px}
+.addchip{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.addchip .in{flex:1;min-width:180px}
+.empty{text-align:center;color:var(--mute);padding:26px 10px;font-size:14px}
+.cur{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cur h3{margin:0}
+.relcard{margin-top:18px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+@media(max-width:720px){.relcard{grid-template-columns:1fr}}
+.relcard h3{margin:0;font-size:15px}
+.relcard .ver{margin-top:0;font-size:18px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace}
+.chipin{font-weight:700;margin-top:0;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:#111827;color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <h1>🐶 Watchdog Update</h1>
+  <p>อัปโหลดไฟล์เฟิร์มแวร์ Watchdog ไฟล์เดียว ตั้งเลขเวอร์ชัน แล้วให้อุปกรณ์ดึงลิงก์ manifest เพื่ออัปเดต</p>
+  <span class="chip"><span class="dot off" id="dot"></span><span id="status">กำลังเชื่อมต่อ...</span></span>
+</div></div>
+
+<main>
+  <details class="card" id="settings">
+    <summary>⚙️ ตั้งค่า GitHub</summary>
+    <div class="cfg">
+      <div><label>Owner</label><input class="in" id="s-owner"></div>
+      <div><label>Repository</label><input class="in" id="s-repo"></div>
+      <div><label>Branch</label><input class="in" id="s-branch" placeholder="main"></div>
+      <div class="full"><label>Personal Access Token (ต้องใช้ตอนอัปโหลด/ลบเท่านั้น)</label><input class="in" id="s-token" type="password" placeholder="github_pat_..." autocomplete="off"></div>
+    </div>
+    <div class="row"><button id="saveCfg">บันทึกการตั้งค่า</button><button class="ghost" id="clearTok">ลบ Token ออกจากเครื่องนี้</button></div>
+    <p class="note">สร้าง Token ที่ GitHub → Settings → Developer settings → Fine-grained tokens เลือกเฉพาะ repo นี้ และให้สิทธิ์ <b>Contents: Read and write</b> Token จะเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกส่งไปที่อื่นนอกจาก api.github.com</p>
+  </details>
+
+  <div class="card relcard">
+    <h3>🏷️ เวอร์ชัน Watchdog (ใช้ร่วมกันทั้ง 2 ชิป)</h3>
+    <input class="ver" id="v-all" placeholder="เช่น 1.0.0" autocomplete="off">
+  </div>
+
+  <datalist id="chipPresets"><option value="ST7789"><option value="ST7735"><option value="ST7796"><option value="ILI9341"><option value="ILI9342"><option value="ILI9486"><option value="ILI9488"><option value="GC9A01"></datalist>
+  <div class="grid" id="slots"></div>
+
+  <div class="card sec">
+    <h3>🧾 Manifest สำหรับ MCU</h3>
+    <pre id="manifest">// อัปโหลดไฟล์ก่อน</pre>
+    <div class="row"><button id="copyMan">คัดลอก JSON</button></div>
+    <h3 style="margin-top:18px">ลิงก์ manifest (ให้อุปกรณ์ดึงลิงก์นี้ลิงก์เดียว)</h3>
+    <div class="url"><code id="manUrl">-</code><button data-copy-id="manUrl">คัดลอก</button></div>
+    <p class="note">อุปกรณ์อ่าน <code>version</code> เทียบกับเวอร์ชันที่ติดตั้งอยู่ แล้วแสดงรายการ <code>variants</code> เป็นเมนู เช่น <code>ST7789 v1.0.0</code> / <code>ILI9341 v1.0.0</code> (ใช้ฟิลด์ <code>label</code>) ผู้ใช้เลือกชิปที่ตรงกับจอ จากนั้นดาวน์โหลด <code>url</code> ของชิปนั้นและตรวจ <code>sha256</code> ก่อนเขียนลง flash ส่วน <code>files</code> คือไฟล์ทั้งหมดพร้อม address ที่ Web Flasher จะเขียนเรียงตามลำดับ</p>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const KINDS=[
+  {k:"main", label:"📦 ไฟล์หลัก (Firmware)",icon:"BIN",ph:"วางไฟล์หลัก .bin ที่นี่",addr:"0x10000"},
+  {k:"part", label:"🧩 Partition table",icon:"PT",ph:"วาง partitions.bin",addr:"0x8000"},
+  {k:"boot0",label:"♻️ boot_app0 (ล้าง otadata)",icon:"B0",ph:"วาง boot_app0.bin",addr:"0xE000"},
+  {k:"bl",   label:"🥾 Bootloader (ชิปว่างเท่านั้น ไม่บังคับ)",icon:"BL",ph:"วาง bootloader.bin",addr:"0x1000"}
+];
+const BOOT_APP0_B64="AQAAAP///////////////////////////////5qYQ0f//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAD///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=";
+const SLOTS=[{key:"a",title:"ชุดที่ 1",def:"ST7789"},{key:"b",title:"ชุดที่ 2",def:"ILI9341"}];
+const mk=s=>({chip:s.def,main:null,part:null,boot0:null,bl:null});
+const state={a:mk(SLOTS[0]),b:mk(SLOTS[1]),version:""};
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)};
+const fmt=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dateStr=ts=>new Date(ts).toLocaleString("th-TH",{dateStyle:"short",timeStyle:"short"});
+const LS={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+const cfg=()=>({owner:$("#s-owner").value.trim(),repo:$("#s-repo").value.trim(),branch:$("#s-branch").value.trim()||"main",token:$("#s-token").value.trim()});
+const enc=p=>p.split("/").map(encodeURIComponent).join("/");
+const rawUrl=p=>{const c=cfg();return `https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch}/${enc(p)}`};
+const MAN="firmware/manifest.json";
+const DIR="firmware/watchdog";
+const needToken=()=>{if(cfg().token)return true;toast("ใส่ GitHub Token ในส่วนตั้งค่าก่อน");$("#settings").open=true;return false};
+const cleanAddr=v=>{const m=String(v||"").trim().match(/^(?:0x)?([0-9a-f]+)$/i);return m?"0x"+m[1].toUpperCase():""};
+const cleanChip=n=>String(n||"").trim().replace(/[^A-Za-z0-9_-]/g,"").toUpperCase();
+const otherKey=k=>SLOTS.find(s=>s.key!==k).key;
+const hasAny=k=>KINDS.some(kd=>!!state[k][kd.k]);
+const UP_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
+
+/* ---- สร้างการ์ด 2 ชุด ชุดละ 4 ช่องใส่ไฟล์ ---- */
+const dropHtml=(k,kd)=>`
+  <div class="drop" id="d-${k}-${kd.k}">
+    <input type="file" accept=".bin" id="f-${k}-${kd.k}">
+    <div class="em">${UP_ICON}<b>${kd.ph}</b><span>หรือคลิกเลือก</span></div>
+    <div class="fl" id="i-${k}-${kd.k}"></div>
+    <div class="bar" id="b-${k}-${kd.k}"><i></i></div>
+  </div>`;
+$("#slots").innerHTML=SLOTS.map(s=>`
+  <div class="card" id="c-${s.key}">
+    <div class="head"><h2>${s.title}</h2><span class="tag" id="t-${s.key}">ว่าง</span></div>
+    <label class="lb">ชิปขับจอ (ไฟล์ในการ์ดนี้ผูกกับชิปนี้)</label>
+    <input class="ver chipin" id="n-${s.key}" list="chipPresets" value="${s.def}" autocomplete="off" spellcheck="false">
+    <div class="sub"><span>${KINDS[0].label}</span></div>
+    ${dropHtml(s.key,KINDS[0])}
+    ${KINDS.slice(1).map(kd=>`<div class="sub"><span>${kd.label}</span><span class="ad"><code>${kd.addr}</code>${kd.k==="boot0"?`<button type="button" class="ghost cp x" data-gen="${s.key}">สร้างให้อัตโนมัติ</button>`:""}</span></div>${dropHtml(s.key,kd)}`).join("")}
+    <p class="note warn" id="w-${s.key}"></p>
+    <details class="more"><summary>ลิงก์ / SHA-256</summary><div id="m-${s.key}"></div></details>
+  </div>`).join("");
+
+/* ---- settings (คีย์ wd.* แยกจากเว็บเดิม ป้องกันค่าชนกันเมื่อโฮสต์โดเมนเดียวกัน) ---- */
+(()=>{
+  const h=location.hostname,g={owner:h.endsWith(".github.io")?h.split(".")[0]:"",repo:location.pathname.split("/")[1]||""};
+  $("#s-owner").value=LS.get("wd.owner")||g.owner;
+  $("#s-repo").value=LS.get("wd.repo")||g.repo;
+  $("#s-branch").value=LS.get("wd.branch")||"main";
+  $("#s-token").value=LS.get("wd.token")||"";
+  if(!$("#s-token").value)$("#settings").open=true;
+})();
+$("#saveCfg").onclick=()=>{const c=cfg();LS.set("wd.owner",c.owner);LS.set("wd.repo",c.repo);LS.set("wd.branch",c.branch);LS.set("wd.token",c.token);toast("บันทึกแล้ว");load()};
+$("#clearTok").onclick=()=>{LS.del("wd.token");$("#s-token").value="";toast("ลบ Token แล้ว");load()};
+
+/* ---- GitHub API ---- */
+async function gh(method,path,body){
+  const c=cfg();
+  const url=`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${enc(path)}`+(method==="GET"?`?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`:"");
+  const r=await fetch(url,{method,headers:{Accept:"application/vnd.github+json",...(c.token?{Authorization:"Bearer "+c.token}:{}),...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify({...body,branch:c.branch}):undefined});
+  if(r.status===404&&method==="GET")return null;
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.message||("HTTP "+r.status));
+  return j;
+}
+const b64=buf=>{let s="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+
+/* ---- manifest ---- */
+function manifestObj(){
+  const v=state.version||"";
+  const variants=SLOTS.filter(s=>hasAny(s.key)).map(s=>{
+    const x=state[s.key];
+    const o={chip:x.chip,label:x.chip+(v?" v"+v:"")};
+    if(x.main)Object.assign(o,{url:rawUrl(x.main.path),size:x.main.size,sha256:x.main.sha,name:x.main.name,path:x.main.path,ts:x.main.ts});
+    /* Web Flasher เขียนทุกไฟล์ตาม address (เรียงจากน้อยไปมาก) */
+    const fl=KINDS.filter(kd=>x[kd.k]).map(kd=>({kind:kd.k,name:x[kd.k].name,address:kd.addr,url:rawUrl(x[kd.k].path),size:x[kd.k].size,sha256:x[kd.k].sha,path:x[kd.k].path,ts:x[kd.k].ts}))
+      .sort((a,b)=>parseInt(a.address,16)-parseInt(b.address,16));
+    if(fl.length)o.files=fl;
+    return o;
+  });
+  return {product:"Watchdog",version:v||null,variants};
+}
+async function saveManifest(){
+  const cur=await gh("GET",MAN);
+  const text=JSON.stringify(manifestObj(),null,2);
+  await gh("PUT",MAN,{message:"update manifest",content:b64(new TextEncoder().encode(text)),sha:cur?cur.sha:undefined});
+}
+
+/* ---- UI ---- */
+function renderDrop(k,kd){
+  const d=state[k][kd.k],dz=$(`#d-${k}-${kd.k}`),box=$(`#i-${k}-${kd.k}`);
+  dz.classList.toggle("has",!!d);
+  if(!d){box.innerHTML="";return}
+  const url=rawUrl(d.path);
+  box.innerHTML=`<div class="ico">${kd.icon}</div><div class="nm"><span title="${esc(d.name)}">${esc(d.name)}</span><small>${fmt(d.size)} · ${dateStr(d.ts)} · คลิกเพื่อเปลี่ยนไฟล์</small></div><button type="button" class="ghost cp x" data-copy="${esc(url)}" title="คัดลอกลิงก์">ลิงก์</button><button type="button" class="ghost x" data-del="${k}:${kd.k}" title="ลบไฟล์">ลบ</button>`;
+}
+function renderMeta(k){
+  const x=state[k];
+  const parts=KINDS.filter(kd=>x[kd.k]).map(kd=>{
+    const d=x[kd.k],url=rawUrl(d.path);
+    return `<div class="mh">${kd.label}</div>
+    <div class="meta"><span>ไฟล์</span><code>${esc(d.name)}</code><span>Address</span><code>${kd.addr}</code><span>SHA-256</span><code>${esc(d.sha)}</code></div>
+    <div class="url"><code>${esc(url)}</code><button type="button" data-copy="${esc(url)}">คัดลอก</button></div>`;
+  });
+  $("#m-"+k).innerHTML=parts.length?parts.join(""):'<p class="none">ยังไม่มีไฟล์</p>';
+}
+function render(k){
+  const x=state[k],t=$("#t-"+k);
+  t.className="tag"+(hasAny(k)?" new":"");
+  t.textContent=hasAny(k)?(x.chip+(state.version?" · v"+state.version:"")):"ว่าง";
+  KINDS.forEach(kd=>renderDrop(k,kd));
+  renderMeta(k);
+  $("#n-"+k).value=x.chip;
+  const w=$("#w-"+k),miss=[];
+  if(x.main&&!x.part)miss.push("Partition table");
+  if(x.main&&!x.boot0)miss.push("boot_app0");
+  w.style.display=miss.length?"block":"none";
+  w.textContent=miss.length?"⚠️ ยังไม่มี "+miss.join(" และ ")+" — ถ้าลงแค่ไฟล์แอพ ชิปที่มีตารางพาร์ทิชันเล็กกว่าแอพจะบูตไม่ขึ้น (Image length doesn't fit in partition)":"";
+}
+function renderAll(){
+  SLOTS.forEach(s=>render(s.key));
+  $("#v-all").value=state.version||"";
+  $("#manifest").textContent=(SLOTS.some(s=>hasAny(s.key))||state.version)?JSON.stringify(manifestObj(),null,2):"// อัปโหลดไฟล์ก่อน";
+  const c=cfg();$("#manUrl").textContent=c.owner&&c.repo?rawUrl(MAN):"-";
+}
+function setStatus(t,ok){$("#status").textContent=t;$("#dot").classList.toggle("off",!ok)}
+
+async function load(){
+  const c=cfg();
+  if(!c.owner||!c.repo){setStatus("ยังไม่ได้ตั้งค่า repo",false);return}
+  try{
+    const j=await gh("GET",MAN);
+    let m={};
+    if(j)m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),x=>x.charCodeAt(0))));
+    SLOTS.forEach(s=>{state[s.key]=mk(s)});
+    state.version=m.version||"";
+    const fo=f=>({name:f.name||f.path.split("/").pop(),size:f.size,sha:f.sha256,path:f.path,ts:f.ts||Date.now()});
+    const used={};
+    let vs=Array.isArray(m.variants)?m.variants:[];
+    if(!vs.length&&m.firmware&&m.firmware.path)vs=[{path:m.firmware.path,...m.firmware}]; /* manifest รุ่นเก่า (ไฟล์เดียว) */
+    vs.filter(r=>r&&(r.path||(Array.isArray(r.files)&&r.files.length))).slice(0,2).forEach(r=>{
+      const chip=cleanChip(r.chip);
+      const slot=SLOTS.find(s=>!used[s.key]&&s.def===chip)||SLOTS.find(s=>!used[s.key]);
+      if(!slot)return;
+      used[slot.key]=true;
+      const st=state[slot.key];
+      if(chip)st.chip=chip;
+      if(r.path)st.main=fo(r);
+      if(Array.isArray(r.files))r.files.forEach(f=>{
+        const kd=KINDS.find(z=>z.k===f.kind)||KINDS.find(z=>z.k!=="main"&&cleanAddr(z.addr)===cleanAddr(f.address))||(cleanAddr(f.address)===cleanAddr(KINDS[0].addr)?KINDS[0]:null);
+        if(kd&&f.path)st[kd.k]=fo(f);
+      });
+    });
+    setStatus(c.token?"พร้อมใช้งาน":"อ่านอย่างเดียว (ยังไม่ใส่ Token)",!!c.token);
+  }catch(e){setStatus("เชื่อมต่อ GitHub ไม่ได้: "+e.message,false)}
+  renderAll();
+}
+
+async function handle(k,kind,file){
+  if(!file)return;
+  if(!/\.bin$/i.test(file.name)){toast("รองรับเฉพาะไฟล์ .bin");return}
+  if(!needToken())return;
+  const chip=cleanChip($("#n-"+k).value);
+  if(!chip){toast("ใส่ชื่อชิปขับจอของไฟล์นี้ก่อน");return}
+  const o=otherKey(k);
+  if(hasAny(o)&&state[o].chip===chip){toast("ชื่อชิปซ้ำกับอีกชุด กรุณาตั้งชื่อให้ต่างกัน");return}
+  // ถ้ายังไม่ได้กรอกเวอร์ชัน ลองอ่านจากชื่อไฟล์หลัก เช่น watchdog_v1.0.2.bin
+  const vin=$("#v-all");
+  if(kind==="main"&&!vin.value.trim()){const m=file.name.match(/(\d+(?:\.\d+)+)/);if(m)vin.value=m[1]}
+  state.version=vin.value.trim();
+  const bar=$(`#b-${k}-${kind}`),fill=bar.firstElementChild;bar.style.display="block";fill.style.width="20%";
+  try{
+    const buf=await file.arrayBuffer(),sha=await sha256(buf);fill.style.width="40%";
+    const path=`${DIR}/${chip}/${file.name}`,prev=state[k][kind];
+    if(KINDS.some(z=>z.k!==kind&&state[k][z.k]&&state[k][z.k].path===path))throw new Error("ชื่อไฟล์ซ้ำกับไฟล์อื่นในชุดนี้");
+    const ex=await gh("GET",path);
+    await gh("PUT",path,{message:`upload watchdog ${chip} ${kind}: ${file.name}`,content:b64(buf),sha:ex?ex.sha:undefined});
+    fill.style.width="70%";
+    if(prev&&prev.path!==path){try{const p=await gh("GET",prev.path);if(p)await gh("DELETE",prev.path,{message:"remove replaced file",sha:p.sha})}catch{}}
+    state[k].chip=chip;
+    state[k][kind]={name:file.name,size:file.size,sha,path,ts:Date.now()};
+    await saveManifest();fill.style.width="100%";
+    renderAll();
+    toast(`อัปโหลดสำเร็จ ✓ ${chip} ${kind}`+(state.version?" v"+state.version:""));
+  }catch(e){toast("อัปโหลดล้มเหลว: "+e.message)}
+  setTimeout(()=>{bar.style.display="none";fill.style.width="0"},600);
+}
+
+async function del(k,kind){
+  const r=state[k][kind];
+  if(!r||!needToken())return;
+  try{
+    const p=await gh("GET",r.path);
+    if(p)await gh("DELETE",r.path,{message:`delete watchdog ${state[k].chip} ${kind}`,sha:p.sha});
+    state[k][kind]=null;await saveManifest();renderAll();toast("ลบแล้ว");
+  }catch(x){toast("ลบไม่ได้: "+x.message)}
+}
+
+SLOTS.forEach(({key:k})=>{
+  KINDS.forEach(kd=>{
+    const dz=$(`#d-${k}-${kd.k}`),inp=$(`#f-${k}-${kd.k}`);
+    inp.onchange=()=>{handle(k,kd.k,inp.files[0]);inp.value=""};
+    dz.addEventListener("click",ev=>{if(ev.target.closest("button")||ev.target===inp)return;inp.click()});
+    ["dragenter","dragover"].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add("over")}));
+    ["dragleave","drop"].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove("over")}));
+    dz.addEventListener("drop",ev=>handle(k,kd.k,ev.dataTransfer.files[0]));
+  });
+  // แก้ชื่อชิปหลังอัปโหลดแล้ว → อัปเดต manifest
+  $("#n-"+k).onchange=async e=>{
+    const v=cleanChip(e.target.value);
+    e.target.value=v||state[k].chip;
+    if(!v||v===state[k].chip)return;
+    if(hasAny(otherKey(k))&&state[otherKey(k)].chip===v){toast("ชื่อชิปซ้ำกับอีกชุด");e.target.value=state[k].chip;return}
+    if(hasAny(k)){
+      if(!needToken()){e.target.value=state[k].chip;return}
+      toast("ชื่อชิปมีผลกับไฟล์ที่อัปโหลดครั้งต่อไป ไฟล์เดิมยังอยู่ที่ path เดิม");
+      state[k].chip=v;
+      try{await saveManifest()}catch(x){toast("บันทึกไม่ได้: "+x.message)}
+    }else state[k].chip=v;
+    renderAll();
+  };
+});
+
+const genBoot=k=>handle(k,"boot0",new File([Uint8Array.from(atob(BOOT_APP0_B64),c=>c.charCodeAt(0))],"boot_app0.bin",{type:"application/octet-stream"}));
+
+// แก้เวอร์ชันหลังอัปโหลดแล้ว → อัปเดต manifest
+$("#v-all").onchange=async e=>{
+  state.version=e.target.value.trim();
+  if(!SLOTS.some(s=>hasAny(s.key))){renderAll();return}
+  if(!needToken())return;
+  try{await saveManifest();renderAll();toast("บันทึกเวอร์ชันแล้ว")}catch(x){toast("บันทึกไม่ได้: "+x.message)}
+};
+
+document.addEventListener("click",async e=>{
+  const c=e.target.closest("[data-copy]"),ci=e.target.closest("[data-copy-id]");
+  if(c||ci){try{await navigator.clipboard.writeText(c?c.dataset.copy:$("#"+ci.dataset.copyId).textContent);toast("คัดลอกแล้ว")}catch{toast("คัดลอกไม่ได้")}}
+  const g=e.target.closest("[data-gen]");
+  if(g)genBoot(g.dataset.gen);
+  const d=e.target.closest("[data-del]");
+  if(d&&confirm("ลบไฟล์นี้ถาวร?")){const [k,kind]=d.dataset.del.split(":");del(k,kind)}
+});
+$("#copyMan").onclick=async()=>{try{await navigator.clipboard.writeText($("#manifest").textContent);toast("คัดลอกแล้ว")}catch{toast("คัดลอกไม่ได้")}};
+
+load();
+</script>
+</body>
+</html>
