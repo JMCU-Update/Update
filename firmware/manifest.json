@@ -3,22 +3,6 @@
   "version": null,
   "variants": [
     {
-      "chip": "ST7789",
-      "label": "ST7789",
-      "files": [
-        {
-          "kind": "bl",
-          "name": "PromptPay_Pos_CYD.ino.bootloader.bin",
-          "address": "0x1000",
-          "url": "https://raw.githubusercontent.com/jmcu-update/Update/main/firmware/watchdog/ST7789/PromptPay_Pos_CYD.ino.bootloader.bin",
-          "size": 24992,
-          "sha256": "47bbbfca119fe87190f63a67af9d85adff6433bcf3812ec92a9b9c9416a53ad1",
-          "path": "firmware/watchdog/ST7789/PromptPay_Pos_CYD.ino.bootloader.bin",
-          "ts": 1796263238985
-        }
-      ]
-    },
-    {
       "chip": "ILI9341",
       "label": "ILI9341",
       "url": "https://raw.githubusercontent.com/jmcu-update/Update/main/firmware/watchdog/ILI9341/PromptPay_Pos_CYD.ino.bin",
