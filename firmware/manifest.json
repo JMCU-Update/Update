@@ -53,6 +53,28 @@
           "ts": 1796263200906
         }
       ]
+    },
+    {
+      "chip": "ILI9341",
+      "label": "ILI9341",
+      "url": "https://raw.githubusercontent.com/jmcu-update/Update/main/firmware/watchdog/ILI9341/PromptPay_Pos_CYD.ino.bin",
+      "size": 1422816,
+      "sha256": "e1906e4a0c7a82db81db2b06ea483c1ca29d747e3bba684452b2527618e6360e",
+      "name": "PromptPay_Pos_CYD.ino.bin",
+      "path": "firmware/watchdog/ILI9341/PromptPay_Pos_CYD.ino.bin",
+      "ts": 1796271375854,
+      "files": [
+        {
+          "kind": "main",
+          "name": "PromptPay_Pos_CYD.ino.bin",
+          "address": "0x10000",
+          "url": "https://raw.githubusercontent.com/jmcu-update/Update/main/firmware/watchdog/ILI9341/PromptPay_Pos_CYD.ino.bin",
+          "size": 1422816,
+          "sha256": "e1906e4a0c7a82db81db2b06ea483c1ca29d747e3bba684452b2527618e6360e",
+          "path": "firmware/watchdog/ILI9341/PromptPay_Pos_CYD.ino.bin",
+          "ts": 1796271375854
+        }
+      ]
     }
   ]
 }
